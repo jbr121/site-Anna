@@ -65,10 +65,7 @@ sim.addEventListener("click", () => {
 const calendario = document.getElementById("calendario");
 const escolha = document.getElementById("escolha");
 const aviso = document.getElementById("aviso");
-const avisoForm = document.getElementById("aviso-form");
-const avisoFrame = document.getElementById("aviso-frame");
-const avisoAssunto = document.getElementById("aviso-assunto");
-const avisoMensagem = document.getElementById("aviso-mensagem");
+const avisoUrl = "https://formsubmit.co/ajax/joseedua5sam@gmail.com";
 
 let avisoTimer = null;
 let avisoSeq = 0;
@@ -190,21 +187,37 @@ function avisarEscolha(formatada) {
   avisoTimer = setTimeout(() => enviarEscolha(formatada, seq), 700);
 }
 
-function enviarEscolha(formatada, seq) {
-  avisoAssunto.value = `Ela escolheu ${formatada}`;
-  avisoMensagem.value = `Ela escolheu o dia ${formatada} para o encontro.`;
+async function enviarEscolha(formatada, seq) {
+  try {
+    const response = await fetch(avisoUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        _subject: `Ela escolheu ${formatada}`,
+        _template: "table",
+        _captcha: "false",
+        mensagem: `Ela escolheu o dia ${formatada} para o encontro.`,
+      }),
+    });
+    const result = await response.json().catch(() => null);
+    if (seq !== avisoSeq) return;
 
-  let concluido = false;
-  const concluir = () => {
-    if (concluido || seq !== avisoSeq) return;
-    concluido = true;
-    avisoFrame.removeEventListener("load", concluir);
-    aviso.textContent = "Pronto, ele já ficou sabendo.";
-  };
+    if (response.ok && String(result?.success) === "true") {
+      aviso.textContent = "Pronto, ele já ficou sabendo.";
+      return;
+    }
 
-  avisoFrame.addEventListener("load", concluir);
-  avisoForm.submit();
-  setTimeout(concluir, 4000);
+    const message = String(result?.message ?? "");
+    aviso.textContent = /activat/i.test(message)
+      ? "Falta confirmar o e-mail do José. Olha a caixa de entrada e o spam."
+      : "Não consegui avisar agora. Tenta de novo.";
+  } catch (error) {
+    if (seq !== avisoSeq) return;
+    aviso.textContent = "Não consegui avisar agora. Tenta de novo.";
+  }
 }
 
 renderCalendario();
