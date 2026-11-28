@@ -82,8 +82,11 @@ const MESES = [
 const hoje = new Date();
 hoje.setHours(0, 0, 0, 0);
 
-let mesVisivel = hoje.getMonth();
-let anoVisivel = hoje.getFullYear();
+const inicioDezembro = new Date(2026, 11, 1);
+const minimo = hoje > inicioDezembro ? hoje : inicioDezembro;
+
+let mesVisivel = minimo.getMonth();
+let anoVisivel = minimo.getFullYear();
 let diaEscolhido = null;
 
 function mesmoDia(a, b) {
@@ -110,8 +113,8 @@ function renderCalendario() {
   const primeiro = new Date(anoVisivel, mesVisivel, 1);
   const inicio = primeiro.getDay();
   const total = new Date(anoVisivel, mesVisivel + 1, 0).getDate();
-  const podeVoltar = anoVisivel > hoje.getFullYear()
-    || (anoVisivel === hoje.getFullYear() && mesVisivel > hoje.getMonth());
+  const podeVoltar = anoVisivel > minimo.getFullYear()
+    || (anoVisivel === minimo.getFullYear() && mesVisivel > minimo.getMonth());
 
   calendario.replaceChildren();
 
@@ -160,7 +163,7 @@ function renderCalendario() {
     botao.className = "cal-dia";
     botao.textContent = String(dia);
 
-    if (data < hoje) botao.disabled = true;
+    if (data < minimo) botao.disabled = true;
     if (mesmoDia(data, hoje)) botao.classList.add("hoje");
     if (mesmoDia(data, diaEscolhido)) botao.classList.add("escolhido");
 

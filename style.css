@@ -47,27 +47,30 @@ body {
   position: relative;
   z-index: 1;
   width: min(420px, 100%);
-  padding: 28px 22px 26px;
+  padding: 0;
+  overflow: hidden;
   text-align: center;
   background: rgba(255, 255, 255, 0.86);
   border-radius: 28px;
   box-shadow: 0 18px 50px rgba(214, 120, 160, 0.22);
 }
 
+.card-corpo {
+  padding: 18px 22px 26px;
+}
+
 .sparkles {
   letter-spacing: 0.35em;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
   font-size: 1.05rem;
 }
 
 .foto {
-  width: 180px;
-  height: 240px;
+  display: block;
+  width: 100%;
+  height: 340px;
   object-fit: cover;
-  object-position: center 18%;
-  border-radius: 22px;
-  border: 4px solid #fff;
-  box-shadow: 0 10px 24px rgba(180, 90, 130, 0.25);
+  object-position: center 16%;
 }
 
 h1 {
